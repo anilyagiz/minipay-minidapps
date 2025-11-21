@@ -1,10 +1,10 @@
-// Deployment script for TaskChain smart contract
+// Deployment script for MiniSave smart contract
 // Run with: npx hardhat run scripts/deploy.js --network <network>
 
 const hre = require("hardhat");
 
 async function main() {
-    console.log("🚀 Deploying TaskChain contract...\n");
+    console.log("🚀 Deploying MiniSave contract...\n");
 
     // Get network
     const network = hre.network.name;
@@ -32,33 +32,40 @@ async function main() {
     const balance = await deployer.getBalance();
     console.log(`Deployer balance: ${hre.ethers.utils.formatEther(balance)} CELO\n`);
 
-    // Deploy TaskChain
-    console.log("📝 Deploying TaskChain contract...");
-    const TaskChain = await hre.ethers.getContractFactory("TaskChain");
-    const taskChain = await TaskChain.deploy(cUSDAddress);
+    // Deploy MiniSave
+    console.log("📝 Deploying MiniSave contract...");
+    const MiniSave = await hre.ethers.getContractFactory("MiniSave");
+    const miniSave = await MiniSave.deploy(cUSDAddress);
 
-    await taskChain.deployed();
+    await miniSave.deployed();
 
-    console.log("\n✅ TaskChain deployed successfully!");
-    console.log(`Contract address: ${taskChain.address}`);
-    console.log(`Transaction hash: ${taskChain.deployTransaction.hash}\n`);
+    console.log("\n✅ MiniSave deployed successfully!");
+    console.log(`Contract address: ${miniSave.address}`);
+    console.log(`Transaction hash: ${miniSave.deployTransaction.hash}\n`);
 
     // Verify initial state
     console.log("🔍 Verifying contract state...");
-    const platformFee = await taskChain.platformFeePercentage();
-    const taskCounter = await taskChain.taskCounter();
-    console.log(`Platform fee: ${platformFee}%`);
-    console.log(`Task counter: ${taskCounter}\n`);
+    const flexibleAPY = await miniSave.flexibleAPY();
+    const lockedAPY = await miniSave.lockedAPY();
+    const lockDuration = await miniSave.lockDuration();
+    console.log(`Flexible APY: ${flexibleAPY / 100}%`);
+    console.log(`Locked APY: ${lockedAPY / 100}%`);
+    console.log(`Lock Duration: ${lockDuration / 86400} days\n`);
 
     // Save deployment info
     const fs = require("fs");
     const deploymentInfo = {
         network: network,
-        contractAddress: taskChain.address,
+        contractAddress: miniSave.address,
         deployerAddress: deployer.address,
         cUSDAddress: cUSDAddress,
         timestamp: new Date().toISOString(),
-        transactionHash: taskChain.deployTransaction.hash,
+        transactionHash: miniSave.deployTransaction.hash,
+        config: {
+            flexibleAPY: flexibleAPY.toNumber(),
+            lockedAPY: lockedAPY.toNumber(),
+            lockDuration: lockDuration.toNumber(),
+        }
     };
 
     const filename = `deployment-${network}-${Date.now()}.json`;
@@ -72,13 +79,13 @@ async function main() {
     console.log("⚠️  IMPORTANT: Update the contract address in:");
     console.log("   src/contracts/addresses.ts\n");
 
-    console.log(`export const TASKCHAIN_ADDRESS = "${taskChain.address}";`);
+    console.log(`export const MINISAVE_ADDRESS = "${miniSave.address}";`);
     console.log("\n🎉 Deployment complete!\n");
 
     // Optionally verify on CeloScan (if on mainnet)
     if (network === "celo") {
         console.log("To verify on CeloScan, run:");
-        console.log(`npx hardhat verify --network celo ${taskChain.address} ${cUSDAddress}\n`);
+        console.log(`npx hardhat verify --network celo ${miniSave.address} ${cUSDAddress}\n`);
     }
 }
 

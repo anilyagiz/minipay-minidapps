@@ -1,20 +1,14 @@
 import { useState, useEffect } from "react";
-import TaskList from "./components/TaskList";
-import CreateTask from "./components/CreateTask";
-import UserDashboard from "./components/UserDashboard";
-import Leaderboard from "./components/Leaderboard";
-import TaskCompletionModal from "./components/TaskCompletionModal";
-import ReferralHandler from "./components/ReferralHandler";
-import { Task } from "./types/taskchain";
-import "./styles/taskchain.css";
+import StakingInterface from "./components/StakingInterface";
+import SavingsCircles from "./components/SavingsCircles";
+import Dashboard from "./components/Dashboard";
+import "./styles/minisave.css";
 
-type View = "tasks" | "create" | "dashboard" | "leaderboard";
+type View = "stake" | "circles" | "dashboard";
 
 export default function App() {
-    const [currentView, setCurrentView] = useState<View>("tasks");
-    const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+    const [currentView, setCurrentView] = useState<View>("stake");
     const [isConnected, setIsConnected] = useState(false);
-    const [walletAddress, setWalletAddress] = useState("");
 
     useEffect(() => {
         checkConnection();
@@ -28,7 +22,6 @@ export default function App() {
                 });
                 if (accounts.length > 0) {
                     setIsConnected(true);
-                    setWalletAddress(accounts[0]);
                 }
             } catch (error) {
                 console.error("Error checking connection:", error);
@@ -39,7 +32,7 @@ export default function App() {
     async function connectWallet() {
         try {
             if (!window.ethereum) {
-                alert("Please install MiniPay or MetaMask to use TaskChain");
+                alert("Please install MiniPay or MetaMask to use MiniSave");
                 return;
             }
 
@@ -49,7 +42,6 @@ export default function App() {
 
             if (accounts.length > 0) {
                 setIsConnected(true);
-                setWalletAddress(accounts[0]);
             }
         } catch (error) {
             console.error("Error connecting wallet:", error);
@@ -57,53 +49,50 @@ export default function App() {
         }
     }
 
-    function handleTaskClick(task: Task) {
-        setSelectedTask(task);
-    }
-
-    function handleTaskComplete() {
-        setSelectedTask(null);
-        // Reload current view to refresh data
-        const temp = currentView;
-        setCurrentView("dashboard");
-        setTimeout(() => setCurrentView(temp), 100);
-    }
-
-    function handleTaskCreated() {
-        setCurrentView("tasks");
-    }
-
     return (
         <div style={{ minHeight: "100vh", background: "#F5F7FA" }}>
             {/* Header */}
             <div
                 style={{
-                    background: "linear-gradient(135deg, #35D07F 0%, #2CB872 100%)",
-                    padding: "20px",
+                    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                    padding: "24px 20px",
                     color: "white",
                     boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
                 }}
             >
-                <div className="taskchain-container">
-                    <h1 style={{ margin: 0, fontSize: "28px", fontWeight: 700 }}>
-                        ⚡ TaskChain
+                <div className="minisave-container">
+                    <h1 style={{ margin: 0, fontSize: "32px", fontWeight: 700 }}>
+                        💰 MiniSave
                     </h1>
-                    <p style={{ margin: "4px 0 0 0", opacity: 0.95, fontSize: "14px" }}>
-                        Earn cUSD by completing micro-tasks
+                    <p style={{ margin: "6px 0 0 0", opacity: 0.95, fontSize: "15px" }}>
+                        Stake, Save, and Earn with Celo
                     </p>
                 </div>
             </div>
 
             {/* Connection Status */}
             {!isConnected && (
-                <div className="taskchain-container" style={{ marginTop: "24px" }}>
-                    <div className="task-card" style={{ textAlign: "center", padding: "40px 20px" }}>
-                        <h2 style={{ marginBottom: "16px" }}>Welcome to TaskChain!</h2>
-                        <p className="task-description" style={{ marginBottom: "24px" }}>
-                            Connect your wallet to start earning cUSD by completing tasks.
+                <div className="minisave-container" style={{ marginTop: "32px" }}>
+                    <div className="card" style={{ textAlign: "center", padding: "48px 24px" }}>
+                        <h2 style={{ marginBottom: "16px", fontSize: "24px" }}>Welcome to MiniSave!</h2>
+                        <p style={{ color: "#616161", marginBottom: "32px", fontSize: "16px" }}>
+                            The simplest way to earn yield on your cUSD
                         </p>
-                        <button className="btn-primary" onClick={connectWallet}>
-                            Connect Wallet
+                        <div style={{ maxWidth: "500px", margin: "0 auto 32px" }}>
+                            <div style={{ display: "grid", gap: "12px", textAlign: "left" }}>
+                                <div style={{ padding: "16px", background: "#f3f4ff", borderRadius: "8px" }}>
+                                    🏦 <strong>Flexible Staking:</strong> 8% APY, withdraw anytime
+                                </div>
+                                <div style={{ padding: "16px", background: "#f3f4ff", borderRadius: "8px" }}>
+                                    🔒 <strong>Locked Staking:</strong> 15% APY, 30-day lock
+                                </div>
+                                <div style={{ padding: "16px", background: "#f3f4ff", borderRadius: "8px" }}>
+                                    💰 <strong>Savings Circles:</strong> Traditional Ajo/Susu on blockchain
+                                </div>
+                            </div>
+                        </div>
+                        <button className="btn btn-primary" onClick={connectWallet}>
+                            Connect Wallet to Start
                         </button>
                     </div>
                 </div>
@@ -111,59 +100,36 @@ export default function App() {
 
             {isConnected && (
                 <>
-                    {/* Referral Handler */}
-                    <ReferralHandler />
-
                     {/* Navigation */}
-                    <div className="taskchain-container" style={{ marginTop: "24px" }}>
-                        <div className="taskchain-nav">
+                    <div className="minisave-container" style={{ marginTop: "32px" }}>
+                        <div className="tabs">
                             <button
-                                className={`nav-button ${currentView === "tasks" ? "active" : ""}`}
-                                onClick={() => setCurrentView("tasks")}
+                                className={`tab-button ${currentView === "stake" ? "active" : ""}`}
+                                onClick={() => setCurrentView("stake")}
                             >
-                                📋 Available Tasks
+                                🏦 Staking
                             </button>
                             <button
-                                className={`nav-button ${currentView === "dashboard" ? "active" : ""}`}
+                                className={`tab-button ${currentView === "circles" ? "active" : ""}`}
+                                onClick={() => setCurrentView("circles")}
+                            >
+                                💰 Savings Circles
+                            </button>
+                            <button
+                                className={`tab-button ${currentView === "dashboard" ? "active" : ""}`}
                                 onClick={() => setCurrentView("dashboard")}
                             >
-                                👤 My Dashboard
-                            </button>
-                            <button
-                                className={`nav-button ${currentView === "leaderboard" ? "active" : ""}`}
-                                onClick={() => setCurrentView("leaderboard")}
-                            >
-                                🏆 Leaderboard
-                            </button>
-                            <button
-                                className={`nav-button ${currentView === "create" ? "active" : ""}`}
-                                onClick={() => setCurrentView("create")}
-                            >
-                                ➕ Create Task
+                                📊 Dashboard
                             </button>
                         </div>
                     </div>
 
                     {/* Main Content */}
-                    <div className="taskchain-container" style={{ paddingBottom: "40px" }}>
-                        {currentView === "tasks" && (
-                            <TaskList onTaskClick={handleTaskClick} />
-                        )}
-                        {currentView === "create" && (
-                            <CreateTask onSuccess={handleTaskCreated} />
-                        )}
-                        {currentView === "dashboard" && <UserDashboard />}
-                        {currentView === "leaderboard" && <Leaderboard />}
+                    <div className="minisave-container" style={{ paddingBottom: "48px" }}>
+                        {currentView === "stake" && <StakingInterface />}
+                        {currentView === "circles" && <SavingsCircles />}
+                        {currentView === "dashboard" && <Dashboard />}
                     </div>
-
-                    {/* Task Completion Modal */}
-                    {selectedTask && (
-                        <TaskCompletionModal
-                            task={selectedTask}
-                            onClose={() => setSelectedTask(null)}
-                            onSuccess={handleTaskComplete}
-                        />
-                    )}
                 </>
             )}
 
@@ -172,16 +138,16 @@ export default function App() {
                 style={{
                     background: "#212121",
                     color: "white",
-                    padding: "24px",
+                    padding: "32px 20px",
                     textAlign: "center",
                 }}
             >
-                <div className="taskchain-container">
-                    <p style={{ margin: 0, fontSize: "14px", opacity: 0.8 }}>
-                        Built on Celo • Powered by MiniPay • TaskChain v1.0
+                <div className="minisave-container">
+                    <p style={{ margin: 0, fontSize: "15px", opacity: 0.9 }}>
+                        Built on Celo • Powered by MiniPay
                     </p>
-                    <p style={{ margin: "8px 0 0 0", fontSize: "12px", opacity: 0.6 }}>
-                        Earn, Learn, and Grow with TaskChain
+                    <p style={{ margin: "12px 0 0 0", fontSize: "13px", opacity: 0.7 }}>
+                        MiniSave - Simple DeFi for Everyone
                     </p>
                 </div>
             </div>
